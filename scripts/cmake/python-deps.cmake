@@ -7,7 +7,7 @@ include_guard(DIRECTORY)
 # -----------------------------------------------------------------------------
 # Macro: llm_find_python_interpreter
 #
-# @brief Finds a supported Python3 interpreter (3.9...3.11).
+# @brief Finds a supported Python3 interpreter (3.11...<3.13).
 #
 # @return             None. Exits with a fatal error if Python3 is not found.
 #
@@ -15,17 +15,12 @@ include_guard(DIRECTORY)
 # visible to the caller scope.
 # -----------------------------------------------------------------------------
 macro(llm_find_python_interpreter)
-    if (NOT (Python3_FOUND AND Python3_EXECUTABLE AND EXISTS "${Python3_EXECUTABLE}"))
-        find_package(
-                Python3 3.9...3.11
-                COMPONENTS Interpreter
-                REQUIRED)
-        if (NOT Python3_FOUND)
-            message(FATAL_ERROR "Required version of Python3 not found!")
-        endif()
-    endif()
+    find_package(
+            Python3 3.11...<3.13
+            COMPONENTS Interpreter
+            REQUIRED)
     if (NOT DEFINED LLM_PYTHON_INTERPRETER_STATUS_PRINTED)
-        message(STATUS "Python3 (supported: 3.9...3.11) found: v${Python3_VERSION} (${Python3_EXECUTABLE})")
+        message(STATUS "Python3 (supported: 3.11...<3.13) found: v${Python3_VERSION} (${Python3_EXECUTABLE})")
         set(LLM_PYTHON_INTERPRETER_STATUS_PRINTED TRUE CACHE INTERNAL "Python3 interpreter status already printed")
     endif()
 endmacro()
