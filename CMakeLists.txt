@@ -151,14 +151,6 @@ if(BUILD_LLM_TESTING)
     endif()
 endif()
 
-# Default to enabling Compute Flow integration when the CF wiring is present in the tree.
-# Users can still explicitly disable it via -DUSE_CF=OFF.
-if(BUILD_REBAR AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/rebar_ml/cf/CMakeLists.txt")
-    if(NOT DEFINED USE_CF)
-        set(USE_CF ON CACHE BOOL "Enable Compute Flow integration for rebar-ml")
-    endif()
-endif()
-
 # Optional component built on top of the core library.
 if(BUILD_REBAR)
     add_subdirectory(rebar_ml)

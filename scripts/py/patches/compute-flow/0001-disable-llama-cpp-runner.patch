@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5d61b4f..e1944db 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -32,7 +32,7 @@ option(COMPUTE_FLOW_ENABLE_MNN "Enable MNN runner" ON)
+ option(COMPUTE_FLOW_ENABLE_MNN_GPU "Enable MNN GPU acceleration on Android™" ${ANDROID})
+ option(COMPUTE_FLOW_ENABLE_SENTENCEPIECE "Enable SentencePiece tokenizer runner" ON)
+ option(COMPUTE_FLOW_ENABLE_HF_TOKENIZER "Enable Hugging Face tokenizer runner" ON)
+-option(COMPUTE_FLOW_ENABLE_LLAMACPP "Enable llama.cpp LM runner" ON)
++option(COMPUTE_FLOW_ENABLE_LLAMACPP "Enable llama.cpp LM runner" OFF)
+ option(COMPUTE_FLOW_ENABLE_STREAMLINE "Enable Arm® Streamline timeline annotations" OFF)
+ if(ANDROID)
+     set(COMPUTE_FLOW_STREAMLINE_USE_TCP_DEFAULT ON)

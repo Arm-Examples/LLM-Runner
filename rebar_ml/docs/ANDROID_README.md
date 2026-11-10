@@ -159,8 +159,8 @@ python3 scripts/dev/provision_compute_flow.py \
   --skip-if-ready
 ```
 
-To pin the Compute Flow revision in a scripted setup, add `--cf-ref <tag/sha>`
-(and optionally `--cf-repo-url ...`).
+The Compute Flow revision is pinned in `scripts/dev/provision_compute_flow.py` via
+`COMPUTE_FLOW_TAG`. To change it, update that constant.
 
 Manual equivalent (Brick Manager commands):
 
@@ -196,9 +196,13 @@ CMake configure step (install bricks/models, build, and produce the SDK
 directory).
 
 This uses a Compute Flow checkout. By default, rebar-ml clones a managed checkout under
-`COMPUTE_FLOW_ARTIFACTS_DIR/cf-src/` using `COMPUTE_FLOW_REPO_URL` +
-`COMPUTE_FLOW_REF`. If you already have a pinned checkout (for example via a git
-submodule), point rebar-ml at it with `COMPUTE_FLOW_SRC_DIR`.
+`COMPUTE_FLOW_ARTIFACTS_DIR/cf-src/` using `COMPUTE_FLOW_REPO_URL`. The provisioning script
+checks out the pinned `COMPUTE_FLOW_TAG`. If you already have a checkout you want to reuse,
+point rebar-ml at it with `COMPUTE_FLOW_SRC_DIR`.
+
+The managed checkout is reset to the pinned revision on each configure before the current
+provisioning patch is applied. Keep local source edits in a checkout supplied through
+`COMPUTE_FLOW_SRC_DIR`.
 
 This trades longer/less-predictable configure time for a simpler workflow
 (no separate Gradle “CF provision” task required).
@@ -214,7 +218,6 @@ cmake --preset=x-android-aarch64 -B build-android \
   -DUSE_CF=ON \
   -DCOMPUTE_FLOW_ARTIFACTS_DIR="$HOME/.cache/rebar/compute-flow" \
   -DCOMPUTE_FLOW_REPO_URL="https://github.com/ARM-software/compute-flow.git" \
-  -DCOMPUTE_FLOW_REF="main" \
   -DCOMPUTE_FLOW_TARGET=android_arm64 \
   -DCOMPUTE_FLOW_ANDROID_NDK="$ANDROID_NDK"
 
@@ -275,7 +278,6 @@ import org.gradle.api.tasks.Exec
 val rebarRoot = file("$rootDir/third_party/rebar/large-language-models") // <-- adjust
 val cfArtifactsDir = file("${gradle.gradleUserHomeDir}/caches/rebar/compute-flow")
 val cfRepoUrl = "https://github.com/ARM-software/compute-flow.git"
-val cfRef = "main"
 
 val rebarBuildDir = file("$rebarRoot/build-android")
 val rebarOutDir = file("$rebarBuildDir/lib")
@@ -297,7 +299,6 @@ tasks.register<Exec>("rebarBuildAndroidArm64") {
       -DUSE_CF=ON \
       -DCOMPUTE_FLOW_ARTIFACTS_DIR="${cfArtifactsDir.absolutePath}" \
       -DCOMPUTE_FLOW_REPO_URL="$cfRepoUrl" \
-      -DCOMPUTE_FLOW_REF="$cfRef" \
       -DCOMPUTE_FLOW_TARGET=android_arm64 \
       -DCOMPUTE_FLOW_ANDROID_NDK="$ndkRoot"
     cmake --build "${rebarBuildDir.absolutePath}"
