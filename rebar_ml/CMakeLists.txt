@@ -6,8 +6,8 @@
 
 option(
     USE_CF
-    "Enable Compute Flow integration (bricks via a Compute Flow Application SDK)"
-    OFF
+    "Enable Compute Flow integration"
+    ON
 )
 
 # macOS builds: default policy floor for any nested CMake invocations that choose to

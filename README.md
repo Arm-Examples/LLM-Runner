@@ -119,6 +119,11 @@ ctest --test-dir ./build -R rebar_ml --output-on-failure
 
 See `rebar_ml/README.md` and `rebar_ml/docs/COMPUTE_FLOW_INTEGRATION.md` for details (SDK provisioning,
 Android builds, and environment variables).
+With auto-provisioning, CMake checks the SDK on every configure and rebuilds it when the pinned
+Compute Flow revision, repository URL, provisioning patch, or other recorded build input changes.
+Set `COMPUTE_FLOW_SDK_DIR` explicitly to use a prebuilt SDK instead.
+When reusing a build directory from an older patchset that cached an auto-provisioned SDK path,
+clear that cache entry once with `-DCOMPUTE_FLOW_SDK_DIR=` to resume auto-provisioning.
 
 
 ## Documentation

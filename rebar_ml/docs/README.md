@@ -17,13 +17,8 @@ See also:
 
 - Architecture: `ARCH.md`
 - Android integration: `ANDROID_README.md`
-- Detailed migration notes: `MIGRATION_GUIDE.md`
 - RFC: type-erased ports/payloads (media-agnostic core): `RFC_TYPE_ERASED_PORTS.md`
 - Migration plan: type-erased ports/payloads: `MIGRATION_TYPE_ERASED_PORTS.md`
-- Compute Flow integration design: `COMPUTE_FLOW_INTEGRATION.md`
-- CF I/O adapter design: `CF_IO_ADAPTER.md`
-- Review plan / PR breakdown: `REVIEW_PLAN.md`
-- Test/build verification: `VERIFICATION.md`
 
 rebar-ml is a small graph runtime:
 
