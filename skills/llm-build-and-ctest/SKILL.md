@@ -1,85 +1,41 @@
 ---
 name: llm-build-and-ctest
-description: Configure, build, and run CTest for this repository using CMake presets (native, x-android-aarch64, x-linux-aarch64), including common cache flags (LLM_FRAMEWORK, BUILD_JNI_LIB, USE_KLEIDIAI, BUILD_BENCHMARK) and failure triage steps. Use when asked to run tests, reproduce build/CI failures, or diagnose CMake/CTest/JNI issues for this project.
+description: Build and test the LLM wrapper on the host or Android, check JNI registration, or run the Rebar ML C++ graph tests.
 ---
 
-# Build and test (CMake + CTest)
+<!--
+    SPDX-FileCopyrightText: Copyright 2026 Arm Limited and/or its affiliates <open-source-office@arm.com>
 
-This is the default “prove it works” workflow for changes in this repo. Run it before wrapping up modifications to C++/CMake/tests (unless you explicitly agree to skip validation).
+    SPDX-License-Identifier: Apache-2.0
+-->
 
-Windows note: if `python3` isn’t available, use `python` (or `py -3`) for the scripts below.
+# Build and test
 
-## Offline/build caveat
+## Native wrapper and JNI
 
-During configure, CMake may use FetchContent to download dependencies from the network. If your network is blocked, configure can fail before tests run. To enable network access when the process runs in a sandbox, see `skills/README.md`. Otherwise, run the build on your local machine (with network access) and share the resulting build path with the tool (for example: `build dir: /path/to/build`), or point CMake at pre-downloaded dependencies in your environment.
+Use the native configure, build, and CTest commands in [AGENTS.md](../../AGENTS.md#validation). Set `-DLLM_FRAMEWORK` to one of the values in [configuration-options.cmake](../../scripts/cmake/configuration-options.cmake). Check `CMakeCache.txt` before reusing a build tree because backend and model test selections are cached.
 
-## Workflow
+For JNI coverage, configure with `-DBUILD_JNI_LIB=ON` and a JDK. List the tests with `ctest --test-dir build -N`, then run `ctest --test-dir build -R llm-jni-ctest --no-tests=error --output-on-failure`.
 
-### 1) Configure (preset + optional flags)
+The [build diagnostics script](../../scripts/dev/llm_diagnostics.py) checks only for the Linux JNI library, `libllm-jni.so`. On macOS, use the JNI test above to verify `libllm-jni.dylib` if the script reports it missing.
 
-Use one of the repo presets in `CMakePresets.json`:
+## Android wrapper
 
-```sh
-cmake --preset=native -B build
-```
-
-Common configuration flags:
+Use a separate build tree and point `NDK_PATH` at the installed NDK:
 
 ```sh
-# Select backend
-cmake --preset=native -B build -DLLM_FRAMEWORK=llama.cpp
-cmake --preset=native -B build -DLLM_FRAMEWORK=mnn
-cmake --preset=native -B build -DLLM_FRAMEWORK=executorch
+cmake --preset=x-android-aarch64 -B build-android -DNDK_PATH="$NDK_PATH"
+cmake --build build-android --parallel
 ```
+
+When the task requires device validation, deploy the executable, matching shared libraries and model assets to the target and record the device result. If cross-platform configuration fails, run `python3 scripts/dev/llm_diagnostics.py --build-dir build-android` to inspect the cached build settings.
+
+## Rebar ML core
+
+In checkouts containing `rebar_ml/`, run the graph runtime tests from the repository root. Disabling the wrapper skips inference backends. Disabling model downloads still allows configure to provision shared test resources.
 
 ```sh
-# Disable JNI (faster iteration; avoids requiring JDK)
-cmake --preset=native -B build -DBUILD_JNI_LIB=OFF
+cmake --preset=native -B build-rebar -DBUILD_LLM_WRAPPER=OFF -DBUILD_REBAR=ON -DBUILD_LLM_TESTING=ON -DDOWNLOAD_LLM_MODELS=OFF
+cmake --build build-rebar --target rebar_ml_core_cpp_tests --parallel
+ctest --test-dir build-rebar -R '^rebar_ml_core_cpp_ctest$' --no-tests=error --output-on-failure
 ```
-
-```sh
-# Disable KleidiAI optimizations (for A/B testing)
-cmake --preset=native -B build -DUSE_KLEIDIAI=OFF
-```
-
-```sh
-# AArch64 ISA selection (llama.cpp + linux-aarch64 target only)
-cmake --preset=native -B build
-```
-
-### 2) Build
-
-```sh
-cmake --build ./build --parallel
-```
-
-### 3) Run tests (CTest)
-
-```sh
-ctest --test-dir ./build --output-on-failure
-```
-
-Run verbose and/or a subset:
-
-```sh
-ctest --test-dir ./build -V
-ctest --test-dir ./build -N
-ctest --test-dir ./build -R llm-cpp-ctest -V
-```
-
-### 4) Diagnose common failures
-
-- Handle downloads: configure runs a downloads step (`scripts/cmake/download-resources.cmake` → `scripts/py/download_resources.py`); set `HF_TOKEN` (or `~/.netrc` for `huggingface.co`) for gated models.
-- Check logs: read `build/CMakeFiles/CMakeOutput.log` and `build/CMakeFiles/CMakeError.log`.
-- Isolate JNI: retry with `-DBUILD_JNI_LIB=OFF` to separate C++ failures from Java/JNI toolchain issues.
-- Confirm cache: inspect `build/CMakeCache.txt` for `LLM_FRAMEWORK`, `BUILD_JNI_LIB`, `USE_KLEIDIAI`.
-
-## Optional automation
-
-Run the bundled helper script:
-
-```sh
-python3 skills/llm-build-and-ctest/scripts/run_build_and_ctest.py native build
-```
-
-For deeper triage patterns, load `skills/llm-build-and-ctest/references/ctest-triage.md`.

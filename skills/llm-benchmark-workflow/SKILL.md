@@ -1,55 +1,27 @@
 ---
 name: llm-benchmark-workflow
-description: Build and run the benchmarking tools in this repository (including llm-bench-cli) across supported backends, and triage benchmark build/runtime issues (shared libs placement, model paths, threads/tokens, JNI off). Use when changing benchmark code, adding metrics, comparing performance, or verifying benchmark binaries for a backend.
+description: Measure or compare prefill, decode and time to first token with llm-bench-cli.
 ---
 
-# Benchmark workflow
+<!--
+    SPDX-FileCopyrightText: Copyright 2026 Arm Limited and/or its affiliates <open-source-office@arm.com>
 
-Benchmarks are gated behind `-DBUILD_BENCHMARK=ON` and produce executables under `build/bin/`.
+    SPDX-License-Identifier: Apache-2.0
+-->
 
-Windows note: if `python3` isn’t available, use `python` (or `py -3`) for the scripts below.
+# Measure inference performance
 
-## Offline/build caveat
+## Run a baseline
 
-During configure, CMake may use FetchContent to download dependencies from the network. If your network is blocked, configure can fail before tests run. To enable network access when the process runs in a sandbox, see `skills/README.md`. Otherwise, run the build on your local machine (with network access) and share the resulting build path with the tool (for example: `build dir: /path/to/build`), or point CMake at pre-downloaded dependencies in your environment.
+Build the target backend with `-DBUILD_BENCHMARK=ON`. For text benchmarks, pass the backend’s model file (GGUF for llama.cpp, PTE for ExecuTorch) or package directory (MNN) to `-m`. When `--scenario` includes an image, pass a wrapper config JSON with `model.isVision=true` to `-m`.
 
-## Workflow
-
-### 1) Configure + build benchmark binaries
-
-```sh
-cmake --preset=native -B build -DBUILD_BENCHMARK=ON
-cmake --build ./build --parallel
-```
-
-Select a backend as needed:
+For example, run the installed llama.cpp model from the repository root:
 
 ```sh
-cmake --preset=native -B build -DBUILD_BENCHMARK=ON -DLLM_FRAMEWORK=llama.cpp
-cmake --preset=native -B build -DBUILD_BENCHMARK=ON -DLLM_FRAMEWORK=mnn
-cmake --preset=native -B build -DBUILD_BENCHMARK=ON -DLLM_FRAMEWORK=executorch
+MODEL_PATH=resources_downloaded/models/llama.cpp/llama-3.2-1b/Llama-3.2-1B-Instruct-Q4_0.gguf
+./build/bin/llm-bench-cli -m "$MODEL_PATH" -i 128 -o 64 -c 2048 -t 4 -n 3 -w 1
 ```
 
-If you want to avoid Java/JNI setup during benchmark iteration:
+## Compare results
 
-```sh
-cmake --preset=native -B build -DBUILD_BENCHMARK=ON -DBUILD_JNI_LIB=OFF
-```
-
-### 2) Run `llm-bench-cli`
-
-`llm-bench-cli` is backend-agnostic; it infers backend behavior from the model/config file you pass.
-Passing a config JSON is recommended because it encodes the backend and paths.
-
-```sh
-./build/bin/llm-bench-cli -m <model_or_config_path> -i 128 -o 64 -c 2048 -t 4 -n 3 -w 1
-```
-
-For specifics and runtime pitfalls, load `skills/llm-benchmark-workflow/references/bench-notes.md`.
-
-### 3) Quick smoke checks
-
-- Confirm binary exists and prints help:
-  - `python3 skills/llm-benchmark-workflow/scripts/bench_smoke.py build`
-- Confirm CTest still passes after benchmark changes:
-  - `ctest --test-dir ./build --output-on-failure`
+For comparisons, hold the model, device, token counts, threads, warmups and measured iterations constant. Report backend revisions, build flags and baseline versus candidate values for prefill and decode separately. Capture TTFT when investigating first-token latency. On Android, deploy matching backend libraries and the OpenMP runtime if the build uses it. See the [benchmark guide](../../docs/benchmarking.md) for profiling commands and the [CLI reference](../../README.md#llm-benchmark) for scenario fields and output units.
