@@ -1,3 +1,9 @@
+<!--
+    SPDX-FileCopyrightText: Copyright 2026 Arm Limited and/or its affiliates <open-source-office@arm.com>
+
+    SPDX-License-Identifier: Apache-2.0
+-->
+
 # Agent guide
 
 This repository builds an Arm KleidiAI-enabled LLM wrapper library with a thin, backend-agnostic C++ API and optional JNI bindings. Supported backends are selected at CMake configure time: `llama.cpp`, `mnn`, and `executorch`.
@@ -8,7 +14,7 @@ This repository builds an Arm KleidiAI-enabled LLM wrapper library with a thin, 
 - `skills/`: project-local skills for repeatable workflows.
 - `CMakePresets.json`: supported build presets.
 - `scripts/cmake/`: CMake modules, toolchains, downloads, framework glue.
-- `scripts/dev/`: doctor checks, version reports, debug bundle helpers.
+- `scripts/dev/`: build diagnostics, version reports, debug bundle helpers.
 - `scripts/py/download_resources.py` and `scripts/py/requirements.json`: deterministic download definitions.
 - `model_configuration_files/`: model config JSONs consumed by tests and examples.
 - `src/cpp/Llm.cpp` and `src/cpp/LlmJni.cpp`: top-level native and JNI entry points; common init, teardown, and benchmark integration live here.
@@ -89,5 +95,5 @@ Do not commit anything from `resources_downloaded/`. Avoid introducing changes t
 
 - If `python3` is unavailable, use `python` or `py -3`.
 - Useful debug helpers:
-  - `python3 scripts/dev/llm_doctor.py --build-dir build`
+  - `python3 scripts/dev/llm_diagnostics.py --build-dir build`
   - `python3 scripts/dev/collect_debug_bundle.py build .`

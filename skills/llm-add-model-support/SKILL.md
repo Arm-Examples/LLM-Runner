@@ -1,103 +1,23 @@
 ---
 name: llm-add-model-support
-description: Add or revise a model configuration JSON under model_configuration_files/ and ensure it is exercised by CTest (test/CMakeLists.txt) for the relevant backend; optionally onboard a new model end-to-end (downloads/sha256 entries, backend prompt/template quirks, tests, README updates). Use when onboarding a new model, updating supported models, or fixing model-related load/inference/test failures.
+description: Wire model assets, configuration JSON and backend-specific tests, or change a shared model configuration key.
 ---
 
-# Add model support
+<!--
+    SPDX-FileCopyrightText: Copyright 2026 Arm Limited and/or its affiliates <open-source-office@arm.com>
 
-This repo’s “model support” typically means: a config in `model_configuration_files/`, model assets available under `resources_downloaded/models/<backend>/...`, and CTest coverage wired in `test/CMakeLists.txt`.
+    SPDX-License-Identifier: Apache-2.0
+-->
 
-Windows note: if `python3` isn’t available, use `python` (or `py -3`) for the scripts below.
+# Add a model or change its configuration
 
-## If you only need “config + CTest wiring”
+## Choose a config and assets
 
-Use this path when you’re not onboarding new model assets or changing backend code, and only need to add/update a JSON config and ensure CI/test wiring covers it.
+Start with a working config for the same backend and modality in `model_configuration_files/`. Check the [backend model layouts](../../README.md#supported-models) against the loader. For example, ExecuTorch requires a compatible tokenizer alongside its exported program.
 
-1) Add/update the config JSON under `model_configuration_files/` (keep naming consistent for the target backend).
-2) If you changed the config schema/keys, use `skills/llm-config-schema-change/` for the parsing/tests/docs flow, then return here for config/test wiring.
-3) Add the filename to the backend’s `CONFIG_FILE_NAME` list in `test/CMakeLists.txt`.
-4) Verify it is listed:
+For downloaded assets, update the backend’s entries in `scripts/py/requirements.json` with the URL, destination and digest. Verify the local artifact with `cmake -E sha256sum FILE`. Keep model binaries out of Git.
 
-```sh
-python3 skills/llm-add-model-support/scripts/assert_config_listed.py <your-config.json>
-```
+## Validate the change
 
-5) If the config expects model assets to be downloaded automatically, add/update `scripts/py/requirements.json` (URLs + `sha256sum`) and keep downloads deterministic.
-
-## Workflow
-
-### 1) Pick the target backend and model
-
-- Decide `LLM_FRAMEWORK` and a model identifier (folder name under `resources_downloaded/models/<backend>/`).
-- Check if the model is gated on Hugging Face; if yes, ensure `HF_TOKEN` or `~/.netrc` is available for downloads.
-
-### 2) Add/download the model assets (data-first)
-
-Prefer extending the downloads manifest:
-
-- Add entries in `scripts/py/requirements.json` under `models` → `<backend>` → `<model-name>`.
-- Every entry must include `url`, `destination`, and `sha256sum`.
-- Use `python3 skills/llm-add-model-support/scripts/sha256_file.py <file>` to compute hashes for local files.
-
-If downloads are not desirable (very large / licensing constraints), document how to supply the model manually and keep tests/configs from implicitly requiring the download.
-Never commit artifacts from `resources_downloaded/` (keep downloads deterministic via `scripts/py/requirements.json`).
-
-### 3) Add a model configuration JSON
-
-- Add `model_configuration_files/<backend><Text|Vision>Config-<model>.json` (follow existing naming patterns).
-- Ensure config fields have safe defaults and are parsed by `src/cpp/config/` (`LlmConfig.*`).
-- If you introduce new config keys, update `test/cpp/LlmConfigTest.cpp`.
-
-### 4) Handle backend-specific model quirks (code changes)
-
-Use the minimal set of changes needed for the chosen backend:
-
-- **Prompt template / chat formatting**: update the backend’s query builder or chat adapter under `src/cpp/frameworks/`.
-- **Tokenizer/model loading**: ensure the backend can load the model file(s) referenced by the config.
-- **Modalities**: confirm `SupportedInputModalities()` matches the model (text-only vs vision).
-
-### 5) Wire tests
-
-Ensure CTest actually runs your config:
-
-```sh
-python3 skills/llm-add-model-support/scripts/assert_config_listed.py <your-config.json>
-```
-
-If it’s a new backend (or new modality), ensure `test/CMakeLists.txt` has the right branch and config list entries.
-
-### 6) Validate outputs (build + run relevant tests)
-
-```sh
-cmake --preset=native -B build -DLLM_FRAMEWORK=<backend>
-cmake --build ./build --parallel
-ctest --test-dir ./build --output-on-failure
-```
-
-If JNI is not relevant to model support changes, isolate:
-
-```sh
-cmake --preset=native -B build -DLLM_FRAMEWORK=<backend> -DBUILD_JNI_LIB=OFF
-cmake --build ./build --parallel
-ctest --test-dir ./build --output-on-failure
-```
-
-If a new model causes output drift (tests fail but the model is “reasonable”), revise tests deliberately:
-
-- Prefer making prompts more constrained (e.g., “Answer with a single word”) over weakening assertions.
-- Prefer stable, high-signal checks (contains a specific entity like “Paris”) and allow a short allowlist of synonyms/casing when necessary.
-- Keep regressions meaningful: avoid assertions that only check “non-empty” unless that’s the contract being tested.
-- Validate both directions: a good test should fail if you intentionally break the prompt/model path.
-
-See `skills/llm-add-model-support/references/output-validation.md` for concrete patterns used in this repo’s tests.
-
-### 7) Update docs
-
-- Add the model to `README.md` “Supported Models” table (and link its license).
-- If there are new prerequisites or known runtime issues, update `TROUBLESHOOTING.md`.
-
-## References
-
-- Checklist: `skills/llm-add-model-support/references/new-model-checklist.md`
-- Backend notes: `skills/llm-add-model-support/references/backend-notes.md`
-- Output alignment: `skills/llm-add-model-support/references/output-validation.md`
+- For a new JSON key, update `src/cpp/config/` and exercise both the new value and a config that omits it in `test/cpp/LlmConfigTest.cpp`.
+- For a new model, add its config to the matching `CONFIG_FILE_NAME` branch in `test/CMakeLists.txt`. Configure for that backend and use `ctest --test-dir build -N` to find the registered case. If the case is missing from an existing build, configure the same backend in a fresh build directory because CMake caches `CONFIG_FILE_NAME`. Build and run the case there and check an expected answer or image label before adding the model and license to the README’s supported-models table.
