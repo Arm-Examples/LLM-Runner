@@ -154,7 +154,7 @@
           "destination": "mnn/llama-3.2-1b/config.json",
           "repo_id": "taobao-mnn/Llama-3.2-1B-Instruct-MNN",
           "filename": "config.json",
-          "revision": "main",
+          "revision": "e3d08904fea83393ac81c4ed582dd1ddd9312dd0",
           "sha256sum": "7636b063425bdbc0e2e429cb23af7f594b5ba145bab2045dfda852416d9285de"
         },
         {
@@ -163,7 +163,7 @@
           "destination": "mnn/llama-3.2-1b/embeddings_bf16.bin",
           "repo_id": "taobao-mnn/Llama-3.2-1B-Instruct-MNN",
           "filename": "embeddings_bf16.bin",
-          "revision": "main",
+          "revision": "e3d08904fea83393ac81c4ed582dd1ddd9312dd0",
           "sha256sum": "b111063841df6851fa28395ca43f6570c81486a16d4830d0026cb62cf14a7b5d"
         },
         {
@@ -172,7 +172,7 @@
           "destination": "mnn/llama-3.2-1b/llm.mnn",
           "repo_id": "taobao-mnn/Llama-3.2-1B-Instruct-MNN",
           "filename": "llm.mnn",
-          "revision": "main",
+          "revision": "e3d08904fea83393ac81c4ed582dd1ddd9312dd0",
           "sha256sum": "0c5dd8cf84cc7f8847ee89c3cb79994d472f18b101d878105331ef760a3f8395"
         },
         {
@@ -181,7 +181,7 @@
           "destination": "mnn/llama-3.2-1b/llm.mnn.json",
           "repo_id": "taobao-mnn/Llama-3.2-1B-Instruct-MNN",
           "filename": "llm.mnn.json",
-          "revision": "main",
+          "revision": "e3d08904fea83393ac81c4ed582dd1ddd9312dd0",
           "sha256sum": "fb0b4413cbeb4ae13574feb3d80809c337b959ccde0cb5b488efc94cd8096594"
         },
         {
@@ -190,7 +190,7 @@
           "destination": "mnn/llama-3.2-1b/llm.mnn.weight",
           "repo_id": "taobao-mnn/Llama-3.2-1B-Instruct-MNN",
           "filename": "llm.mnn.weight",
-          "revision": "main",
+          "revision": "e3d08904fea83393ac81c4ed582dd1ddd9312dd0",
           "sha256sum": "8707bc88361804f088151e84896430a798ae1bc322d420727924068d3e94281f"
         },
         {
@@ -199,7 +199,7 @@
           "destination": "mnn/llama-3.2-1b/llm_config.json",
           "repo_id": "taobao-mnn/Llama-3.2-1B-Instruct-MNN",
           "filename": "llm_config.json",
-          "revision": "main",
+          "revision": "e3d08904fea83393ac81c4ed582dd1ddd9312dd0",
           "sha256sum": "5c194a45f43b093a02863937c372ee185bd5148d4b229d23c1362761f0cefb47"
         },
         {
@@ -208,7 +208,7 @@
           "destination": "mnn/llama-3.2-1b/tokenizer.txt",
           "repo_id": "taobao-mnn/Llama-3.2-1B-Instruct-MNN",
           "filename": "tokenizer.txt",
-          "revision": "main",
+          "revision": "e3d08904fea83393ac81c4ed582dd1ddd9312dd0",
           "sha256sum": "14fb9cbd31e982e92c332ed59d3cc6c300996c796838c20311f70488b4c9b235"
         }
       ],
