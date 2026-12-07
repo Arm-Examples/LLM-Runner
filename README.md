@@ -53,7 +53,7 @@ However, JNI bindings are also provided for developers targeting Android™ base
 * An Android™ or Linux® device with an Arm® CPU is recommended as a deployment target, but this
   library can be built for any native machine.
 * CMake 3.28 or above installed
-* Python 3.9 or above installed, python is used to download test resources and models
+* Python 3.11 or 3.12 installed (including patch releases); Python is used to download test resources and models
 * Android™ NDK (if building for Android™). Minimum version: 29.0.14206865 is recommended and can be downloaded
   from [here](https://developer.android.com/ndk/downloads).
 * Building on macOS requires Xcode Command Line Tools, Android Studio installed and configured (NDK, CMake as above) and Clang (tested with 16.0.0)
